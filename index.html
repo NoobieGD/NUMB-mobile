@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a16">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>NUMB Mobile</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a class="brand" href="#train">NUMB <small>Mobile</small></a>
+      <p>Train a small language model on your phone.</p>
+    </header>
+    <nav aria-label="Workspace">
+      <a href="#train" data-view="train">Train</a>
+      <a href="#chat" data-view="chat">Models &amp; chat</a>
+      <a href="#settings" data-view="settings">Settings</a>
+    </nav>
+    <section id="train" class="view">
+      <form class="card flow" id="train-form">
+        <div><h1>Train from your text</h1><p>Paste text or pick UTF-8 files. The browser does the training and keeps the model on this device.</p></div>
+        <label>Model name<input name="name" maxlength="60" placeholder="My model" required></label>
+        <label>Training text<textarea name="text" rows="6" placeholder="User: Can I grow basil indoors?&#10;Assistant: Yes. Give it a bright window and water when the top of the soil dries."></textarea></label>
+        <label>Training files<input id="train-files" type="file" accept=".txt,.md,.csv,text/plain" multiple></label>
+        <div class="actions"><button type="button" class="muted" id="example">Use demo examples</button></div>
+        <details>
+          <summary>Validation and training options</summary>
+          <div class="options flow">
+            <label>Validation files<input id="valid-files" type="file" accept=".txt,.md,.csv,text/plain" multiple></label>
+            <p>Optional. Use different examples to see how the model handles new text.</p>
+            <div class="grid">
+              <label title="More passes take longer and can memorize small datasets.">Epochs<input name="epochs" type="number" min="1" max="60" value="12" required></label>
+              <label title="Controls the size of each weight update.">Learning rate<input name="rate" type="number" min=".001" max=".2" value=".06" step="any" required></label>
+              <label title="The number of learned features. Wider models need more training time.">Model width<select name="width"><option value="16">Tiny · 16</option><option value="24" selected>Small · 24</option><option value="40">Wide · 40</option></select></label>
+              <label title="How many recent word tokens the model reads for each prediction.">Context tokens<input name="context" type="number" min="2" max="20" value="8" required></label>
+              <label title="Keeps the most common words. Larger vocabulary increases training cost.">Vocabulary cap<input name="vocab" type="number" min="64" max="512" value="192" required></label>
+              <label title="Maximum reply tokens sampled for training per epoch.">Examples per epoch<input name="steps" type="number" min="50" max="20000" value="2500" required></label>
+              <label title="Seed the initial weights and shuffle for repeatable runs.">Seed<input name="seed" type="number" min="0" max="4294967295" value="42" required></label>
+              <label title="Holds out some examples when no validation file is selected.">Validation (%)<input name="validation" type="number" min="0" max="40" value="10" required></label>
+            </div>
+          </div>
+        </details>
+        <div class="actions"><button id="start" type="submit">Start training</button><button type="button" id="stop" class="muted" hidden>Stop</button></div>
+        <progress id="progress" max="1" value="0" hidden></progress>
+        <output id="training-status" aria-live="polite"></output>
+      </form>
+    </section>
+    <section id="chat" class="view" hidden>
+      <div class="card flow">
+        <h1>Models &amp; chat</h1>
+        <label>Saved model<select id="models"></select></label>
+        <p id="model-details" class="hint"></p>
+        <div class="actions">
+          <button type="button" class="muted" id="clear-chat">Clear chat</button>
+          <button type="button" class="muted" id="delete-model">Delete model</button>
+        </div>
+        <div id="messages" role="log" aria-label="Chat messages"></div>
+        <form class="flow" id="chat-form">
+          <label>Your message<textarea id="prompt" rows="2" maxlength="2000" required></textarea></label>
+          <div class="actions"><button id="send" type="submit">Send message</button></div>
+        </form>
+        <p id="chat-status" role="status"></p>
+      </div>
+    </section>
+    <section id="settings" class="view" hidden>
+      <form class="card flow" id="settings-form">
+        <h1>Settings</h1>
+        <div class="grid">
+          <label>Appearance<select name="theme"><option value="system">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+          <label>Motion<select name="motion"><option value="system">Match device</option><option value="off">Off</option></select></label>
+          <label title="Zero selects the highest scoring word.">Temperature<input name="temperature" type="number" min="0" max="1.5" step=".05" value=".4" required></label>
+          <label title="Maximum number of generated word tokens.">Reply length<input name="limit" type="number" min="4" max="100" value="32" required></label>
+          <label title="Limits choices to the highest scoring words.">Top K<input name="topK" type="number" min="1" max="32" value="8" required></label>
+          <label title="Sample multiple drafts, then keep the one the model scores highest.">Effort<select name="effort"><option value="1">Quick · 1 draft</option><option value="2">Balanced · 2 drafts</option><option value="4">Thorough · 4 drafts</option></select></label>
+        </div>
+        <div class="actions"><button type="submit">Save settings</button></div>
+        <p id="settings-status" role="status"></p>
+        <p>Your saved models live in this browser’s IndexedDB. Clearing site data removes them and your chats.</p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
